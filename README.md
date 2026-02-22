@@ -36,6 +36,7 @@ Open http://localhost:8080
 - `PORT` (default: `8080`)
 - `DATABASE_PATH` (default: `./data/webhookvault.db`)
 - `ADMIN_PASSWORD` (optional)
+- `RETENTION_DAYS` (default: `30`)
 
 ## Capture example
 
