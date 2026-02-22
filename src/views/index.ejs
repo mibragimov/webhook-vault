@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webhook Vault</title>
+  <style>
+    body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; margin:24px; max-width:1100px}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    input,button{padding:10px; border:1px solid #ddd; border-radius:10px;}
+    button{cursor:pointer}
+    table{width:100%; border-collapse:collapse; margin-top:16px}
+    th,td{border-bottom:1px solid #eee; padding:10px; text-align:left; vertical-align:top}
+    code{background:#f6f6f6; padding:2px 6px; border-radius:6px}
+    .muted{color:#666}
+    .pill{display:inline-block;background:#f2f2f2; padding:2px 8px; border-radius:999px}
+    a{color:#0b5fff; text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h1 style="margin:0">Webhook Vault</h1>
+      <div class="muted">Capture webhooks on <code>/i/&lt;token&gt;</code>. Browse, inspect, replay.</div>
+    </div>
+    <div>
+      <% if (adminEnabled) { %><a href="/logout">Logout</a><% } %>
+    </div>
+  </div>
+
+  <div style="margin-top:18px" class="row">
+    <input id="token" placeholder="token (optional)" />
+    <input id="q" placeholder="search body/headers/ip/ua" style="min-width:320px" />
+    <button onclick="load()">Refresh</button>
+    <span class="muted" id="meta"></span>
+  </div>
+
+  <div style="margin-top:18px" class="muted">
+    Example capture:
+    <code id="ex"></code>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Token</th><th>Method</th><th>From</th><th>Created</th><th>Size</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+<script>
+  function host(){ return location.origin; }
+  function esc(s){ return (s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+  document.getElementById('ex').textContent = `curl -X POST ${host()}/i/demo -H 'Content-Type: application/json' -d '{"hello":"world"}'`;
+
+  async function load(){
+    const q = document.getElementById('q').value;
+    const token = document.getElementById('token').value;
+    const url = new URL('/api/captures', location.origin);
+    if(q) url.searchParams.set('q', q);
+    if(token) url.searchParams.set('token', token);
+    url.searchParams.set('limit', '100');
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    document.getElementById('meta').textContent = `${data.length} capture(s)`;
+
+    const tbody = document.getElementById('rows');
+    tbody.innerHTML = '';
+    for(const c of data){
+      const tr = document.createElement('tr');
+      const created = new Date(c.created_at).toISOString().replace('T',' ').replace('Z',' UTC');
+      tr.innerHTML = `
+        <td><a href="/capture/${c.id}">${c.id}</a></td>
+        <td><span class="pill">${esc(c.token)}</span></td>
+        <td>${esc(c.method)}</td>
+        <td><div>${esc(c.remote_addr)}</div><div class="muted" style="max-width:320px; overflow:hidden; text-overflow:ellipsis">${esc(c.user_agent||'')}</div></td>
+        <td>${esc(created)}</td>
+        <td>${c.body_size} bytes</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+  load();
+</script>
+</body>
+</html>

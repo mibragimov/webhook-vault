@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Webhook Vault</title>
+  <style>
+    body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; margin:24px; max-width:520px}
+    input,button{padding:10px; border:1px solid #ddd; border-radius:10px; width:100%}
+    button{cursor:pointer; margin-top:10px}
+    .muted{color:#666}
+    .err{color:#b00020}
+  </style>
+</head>
+<body>
+  <h1>Webhook Vault</h1>
+  <div class="muted">Admin login</div>
+  <% if (error) { %><div class="err" style="margin-top:10px"><%= error %></div><% } %>
+  <form method="post" action="/login" style="margin-top:14px">
+    <input type="password" name="password" placeholder="Admin password" autofocus />
+    <button type="submit">Login</button>
+  </form>
+</body>
+</html>

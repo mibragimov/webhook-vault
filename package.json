@@ -1,0 +1,16 @@
+{
+  "name": "webhook-vault",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "cookie": "^1.0.2",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  }
+}
