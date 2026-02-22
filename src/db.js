@@ -63,3 +63,7 @@ export function listCaptures(db, { q = '', token = '', limit = 100 }) {
 export function deleteCapture(db, id) {
   return db.prepare('DELETE FROM captures WHERE id = ?').run(id).changes;
 }
+
+export function purgeOlderThan(db, isoTimestamp) {
+  return db.prepare('DELETE FROM captures WHERE created_at < ?').run(isoTimestamp).changes;
+}

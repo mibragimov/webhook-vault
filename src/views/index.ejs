@@ -21,7 +21,7 @@
   <div class="row" style="justify-content:space-between">
     <div>
       <h1 style="margin:0">Webhook Vault</h1>
-      <div class="muted">Capture webhooks on <code>/i/&lt;token&gt;</code>. Browse, inspect, replay.</div>
+      <div class="muted">Capture webhooks on <code>/i/&lt;token&gt;</code>. Browse, inspect, replay. Retention: <code><%= retentionDays %>d</code></div>
     </div>
     <div>
       <% if (adminEnabled) { %><a href="/logout">Logout</a><% } %>
@@ -32,6 +32,7 @@
     <input id="token" placeholder="token (optional)" />
     <input id="q" placeholder="search body/headers/ip/ua" style="min-width:320px" />
     <button onclick="load()">Refresh</button>
+    <button onclick="purge()">Purge old</button>
     <span class="muted" id="meta"></span>
   </div>
 
@@ -52,6 +53,19 @@
   function esc(s){ return (s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
 
   document.getElementById('ex').textContent = `curl -X POST ${host()}/i/demo -H 'Content-Type: application/json' -d '{"hello":"world"}'`;
+
+  async function purge(){
+    const days = prompt('Purge captures older than how many days?', '30');
+    if(!days) return;
+    const res = await fetch('/api/purge', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ days: Number(days) })
+    });
+    const data = await res.json().catch(()=>({}));
+    alert(`Purged ${data.purged||0} capture(s)`);
+    load();
+  }
 
   async function load(){
     const q = document.getElementById('q').value;

@@ -1,14 +1,22 @@
 import express from 'express';
 import crypto from 'node:crypto';
 
-import { openDb, insertCapture, getCapture, listCaptures, deleteCapture } from './db.js';
+import { openDb, insertCapture, getCapture, listCaptures, deleteCapture, purgeOlderThan } from './db.js';
 import { authMiddleware, setSessionCookie, clearSessionCookie } from './auth.js';
 
 const PORT = process.env.PORT || '8080';
 const DATABASE_PATH = process.env.DATABASE_PATH || './data/webhookvault.db';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || '30');
 
 const db = openDb(DATABASE_PATH);
+
+// best-effort retention purge on boot
+if (Number.isFinite(RETENTION_DAYS) && RETENTION_DAYS > 0) {
+  const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const n = purgeOlderThan(db, cutoff);
+  if (n) console.log(`Purged ${n} capture(s) older than ${cutoff}`);
+}
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -72,7 +80,15 @@ app.get('/logout', (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  res.render('index', { adminEnabled: Boolean(ADMIN_PASSWORD) });
+  res.render('index', { adminEnabled: Boolean(ADMIN_PASSWORD), retentionDays: RETENTION_DAYS });
+});
+
+app.post('/api/purge', express.json({ limit: '5kb' }), (req, res) => {
+  const days = Number(req.body?.days || RETENTION_DAYS);
+  if (!Number.isFinite(days) || days <= 0) return res.status(400).send('bad days');
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  const n = purgeOlderThan(db, cutoff);
+  res.json({ ok: true, purged: n, cutoff });
 });
 
 app.get('/api/captures', (req, res) => {
