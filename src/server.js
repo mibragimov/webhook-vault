@@ -1,7 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 
-import { openDb, insertCapture, getCapture, listCaptures } from './db.js';
+import { openDb, insertCapture, getCapture, listCaptures, deleteCapture } from './db.js';
 import { authMiddleware, setSessionCookie, clearSessionCookie } from './auth.js';
 
 const PORT = process.env.PORT || '8080';
@@ -136,6 +136,13 @@ app.post('/api/replay/:id', express.json({ limit: '50kb' }), async (req, res) =>
   } catch (e) {
     res.status(502).json({ ok: false, error: String(e?.message || e) });
   }
+});
+
+app.post('/api/delete/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).send('bad id');
+  const changes = deleteCapture(db, id);
+  res.json({ ok: true, deleted: changes });
 });
 
 app.listen(Number(PORT), () => {

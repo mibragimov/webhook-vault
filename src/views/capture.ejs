@@ -23,6 +23,7 @@
     </div>
     <div class="row">
       <a href="/">← Back</a>
+      <button onclick="del()" style="border-color:#ffb4b4">Delete</button>
       <% if (adminEnabled) { %><a href="/logout">Logout</a><% } %>
     </div>
   </div>
@@ -46,6 +47,14 @@
   <pre><%= c.headers_json %></pre>
 
 <script>
+  async function del(){
+    if(!confirm('Delete this capture?')) return;
+    const res = await fetch('/api/delete/<%= c.id %>', { method:'POST' });
+    const data = await res.json().catch(()=>({}));
+    if(data.deleted){ location.href='/'; }
+    else { alert('Nothing deleted'); }
+  }
+
   async function replay(){
     const to = document.getElementById('to').value;
     const header = document.getElementById('header').value;

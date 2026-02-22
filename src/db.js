@@ -59,3 +59,7 @@ export function listCaptures(db, { q = '', token = '', limit = 100 }) {
 
   return db.prepare(sql).all(args);
 }
+
+export function deleteCapture(db, id) {
+  return db.prepare('DELETE FROM captures WHERE id = ?').run(id).changes;
+}
