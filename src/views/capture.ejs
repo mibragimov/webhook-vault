@@ -23,6 +23,7 @@
     </div>
     <div class="row">
       <a href="/">← Back</a>
+      <a href="/api/export/<%= c.id %>" style="padding:10px; border:1px solid #ddd; border-radius:10px;">Download JSON</a>
       <button onclick="del()" style="border-color:#ffb4b4">Delete</button>
       <% if (adminEnabled) { %><a href="/logout">Logout</a><% } %>
     </div>

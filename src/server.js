@@ -145,6 +145,30 @@ app.post('/api/delete/:id', (req, res) => {
   res.json({ ok: true, deleted: changes });
 });
 
+app.get('/api/export/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).send('bad id');
+  const c = getCapture(db, id);
+  if (!c) return res.status(404).send('not found');
+
+  const payload = {
+    id: c.id,
+    token: c.token,
+    method: c.method,
+    path: c.path,
+    query: c.query,
+    remote_addr: c.remote_addr,
+    user_agent: c.user_agent,
+    headers: JSON.parse(c.headers_json || '{}'),
+    body_base64: Buffer.from(c.body || Buffer.from('')).toString('base64'),
+    created_at: c.created_at
+  };
+
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="capture-${id}.json"`);
+  res.send(JSON.stringify(payload, null, 2));
+});
+
 app.listen(Number(PORT), () => {
   console.log(`Webhook Vault listening on :${PORT} (db=${DATABASE_PATH})`);
 });
